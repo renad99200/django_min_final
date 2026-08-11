@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Anchor{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playwrite+VN:wght@100..400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar">
+            <a href="{% if user.is_authenticated %}{% url 'tasks:task_list' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="5" r="2.2"></circle>
+                        <path d="M12 7.2V21"></path>
+                        <path d="M5 12H2.5a9.5 9.5 0 0 0 19 0H19"></path>
+                        <path d="M8.5 9.5 12 12l3.5-2.5"></path>
+                    </svg>
+                </span>
+                <span class="brand-name">Anchor</span>
+            </a>
+
+            {% if user.is_authenticated %}
+                <div class="nav-links">
+                    <a href="{% url 'tasks:task_list' %}" class="nav-link {% if request.resolver_match.url_name == 'task_list' %}is-active{% endif %}">Tasks</a>
+                    <a href="{% url 'tasks:task_create' %}" class="nav-link {% if request.resolver_match.url_name == 'task_create' %}is-active{% endif %}">Add Task</a>
+                </div>
+                <div class="nav-user">
+                    <span class="nav-username">{{ user.username }}</span>
+                    <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="link-button">Logout</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="nav-links">
+                    <a href="{% url 'accounts:login' %}" class="nav-link {% if request.resolver_match.url_name == 'login' %}is-active{% endif %}">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
+                </div>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Anchor &middot; a small task manager built for Lab 4</p>
+    </footer>
+</body>
+</html>

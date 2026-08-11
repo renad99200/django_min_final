@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Your tasks &middot; Anchor{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div class="page-heading-group">
+            <h1>Your tasks</h1>
+            <p>{{ tasks|length }} task{{ tasks|length|pluralize }} anchored to your day</p>
+        </div>
+        <a href="{% url 'tasks:task_create' %}" class="btn btn-primary">+ Add Task</a>
+    </div>
+
+    {% if tasks %}
+        <div class="task-grid">
+            {% for task in tasks %}
+                <div class="card task-card priority-{{ task.priority }}{% if task.is_done %} is-done{% endif %}">
+                    <div class="task-main">
+                        <div class="task-top-row">
+                            <h3 class="task-title">{{ task.title }}</h3>
+                        </div>
+                        {% if task.description %}
+                            <p class="task-description">{{ task.description }}</p>
+                        {% endif %}
+                        <div class="task-meta">
+                            <span class="badge badge-priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                            {% if task.category %}
+                                <span class="badge badge-category">{{ task.category }}</span>
+                            {% endif %}
+                            {% if task.due_date %}
+                                <span class="badge badge-due{% if task.due_date|date:'Y-m-d' < today %} is-overdue{% endif %}">Due {{ task.due_date|date:"M j, Y" }}</span>
+                            {% endif %}
+                        </div>
+                        {% if task.tag_list %}
+                            <div class="task-tags">
+                                {% for tag in task.tag_list %}
+                                    <span class="tag-chip">#{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="task-timestamps">
+                            Created {{ task.created_at|date:"M j, Y" }} &middot; Updated {{ task.updated_at|date:"M j, Y" }}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <form action="{% url 'tasks:task_toggle_done' task.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn" title="{% if task.is_done %}Mark as not done{% else %}Mark as done{% endif %}">
+                                {% if task.is_done %}&#8635;{% else %}&#10003;{% endif %}
+                            </button>
+                        </form>
+                        <a href="{% url 'tasks:task_edit' task.pk %}" class="icon-btn" title="Edit task">&#9998;</a>
+                        <a href="{% url 'tasks:task_delete' task.pk %}" class="icon-btn danger" title="Delete task">&times;</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="5" r="2.2"></circle>
+                <path d="M12 7.2V21"></path>
+                <path d="M5 12H2.5a9.5 9.5 0 0 0 19 0H19"></path>
+                <path d="M8.5 9.5 12 12l3.5-2.5"></path>
+            </svg>
+            <h2>Nothing anchored yet</h2>
+            <p>You don't have any tasks. Add your first one to start keeping track of what matters.</p>
+            <a href="{% url 'tasks:task_create' %}" class="btn btn-primary">+ Add your first task</a>
+        </div>
+    {% endif %}
+{% endblock %}
